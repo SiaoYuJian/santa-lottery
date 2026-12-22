@@ -1,0 +1,12 @@
+# 排除真實名單與中獎結果（保護同仁個資）
+table/
+merged_participants.xlsx
+winners_*.xlsx
+
+# Python 暫存檔案
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store

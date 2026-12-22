@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎅 Santa 小遊戲公平抽獎系統</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #dc2626;
+      --red-hover: #b91c1c;
+      --green: #16a34a;
+      --green-hover: #15803d;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px 60px;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-value.highlight { color: var(--gold); }
+    .stat-value.green { color: #4ade80; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 26px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+      color: #fff;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-draw { background: var(--red); font-size: 1.15rem; padding: 15px 34px; }
+    .btn-draw:hover:not(:disabled) { background: var(--red-hover); }
+    .btn-export { background: var(--green); }
+    .btn-export:hover:not(:disabled) { background: var(--green-hover); }
+    .btn-reset { background: #475569; }
+    .btn-reset:hover:not(:disabled) { background: #334155; }
+
+    .seed-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      line-height: 1.7;
+    }
+    .seed-banner.show { display: block; }
+    .seed-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: #fcd34d;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.98rem;
+    }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    tr.winner-row {
+      animation: fadeInUp 0.25s ease forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rank-badge {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 10px;
+      font-size: 1.05rem;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #cbd5e1;
+      padding: 4px 0;
+    }
+    .meta-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎅 Santa 小遊戲公平抽獎系統</h1>
+      <p>每完成 1 個小遊戲權重 +0.1（6 關全完成為 0.6），依權重不放回抽出 30 名中獎者</p>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">總參加人數</div>
+        <div class="stat-value highlight" id="stat-total">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">中獎名額</div>
+        <div class="stat-value" id="stat-winners">30</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">總抽獎權重</div>
+        <div class="stat-value" id="stat-weight">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">目前狀態</div>
+        <div class="stat-value green" id="stat-status" style="font-size:1.35rem; line-height:2rem;">準備就緒</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-draw" id="btn-draw">🎲 開始抽獎（一次抽出 30 名）</button>
+      <button class="btn-export" id="btn-export" disabled>📥 匯出中獎名單 (.xlsx)</button>
+      <button class="btn-reset" id="btn-reset" disabled>🔄 重新抽獎</button>
+    </div>
+
+    <div class="seed-banner" id="seed-banner">
+      <div>🕒 <strong>抽獎時間：</strong><span id="drawn-at">--</span></div>
+      <div>🔐 <strong>Random Seed (time_ns)：</strong><span class="seed-code" id="seed-value">--</span></div>
+      <div style="font-size:0.9rem; color:#cbd5e1; margin-top:4px;">
+        驗證指令：<code id="verify-cmd">python3 lottery_core.py --seed ...</code>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>🏆 中獎名單</span>
+        <span id="winner-counter" style="font-size:0.95rem; color:var(--muted);">0 / 30</span>
+      </h2>
+      <div id="winners-empty" class="empty-state">
+        點擊上方「開始抽獎」按鈕，將以當下系統時間作為亂數種子一次抽出 30 位幸運得主！
+      </div>
+      <table id="winners-table" style="display:none;">
+        <thead>
+          <tr>
+            <th style="width:80px;">名次</th>
+            <th>姓名</th>
+            <th>電子郵件</th>
+            <th style="width:110px;">完成關卡</th>
+            <th style="width:110px;">抽獎權重</th>
+          </tr>
+        </thead>
+        <tbody id="winners-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <details>
+        <summary id="pool-summary">📋 查看全部參加者名單與權重</summary>
+        <div style="margin-top:14px; overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:60px;">#</th>
+                <th>姓名</th>
+                <th>電子郵件</th>
+                <th style="width:110px;">完成關卡</th>
+                <th style="width:110px;">抽獎權重</th>
+              </tr>
+            </thead>
+            <tbody id="pool-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <div class="meta-footer">
+      資料來源：<span id="data-source">--</span> ｜ 演算法開源於 GitHub 以確保公平透明
+    </div>
+  </div>
+
+  <script>
+    const btnDraw = document.getElementById("btn-draw");
+    const btnExport = document.getElementById("btn-export");
+    const btnReset = document.getElementById("btn-reset");
+    const seedBanner = document.getElementById("seed-banner");
+    const winnersTable = document.getElementById("winners-table");
+    const winnersEmpty = document.getElementById("winners-empty");
+    const winnersTbody = document.getElementById("winners-tbody");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadParticipants() {
+      const res = await fetch("/api/participants");
+      const data = await res.json();
+      document.getElementById("stat-total").textContent = `${data.total_participants} 人`;
+      document.getElementById("stat-winners").textContent = `${data.winner_count} 人`;
+      document.getElementById("stat-weight").textContent = data.total_weight.toFixed(1);
+      document.getElementById("data-source").textContent = data.data_source;
+      document.getElementById("pool-summary").textContent =
+        `📋 查看全部參加者名單與權重（共 ${data.total_participants} 人）`;
+      document.getElementById("winner-counter").textContent = `0 / ${data.winner_count}`;
+
+      const tbody = document.getElementById("pool-tbody");
+      tbody.innerHTML = data.participants.map((p, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.email)}</td>
+          <td>${p.games_completed} / 6</td>
+          <td>${p.weight.toFixed(1)}</td>
+        </tr>
+      `).join("");
+    }
+
+    btnDraw.addEventListener("click", async () => {
+      btnDraw.disabled = true;
+      document.getElementById("stat-status").textContent = "抽獎中...";
+
+      try {
+        const res = await fetch("/api/draw", { method: "POST" });
+        const data = await res.json();
+
+        document.getElementById("drawn-at").textContent = data.drawn_at;
+        document.getElementById("seed-value").textContent = data.seed;
+        document.getElementById("verify-cmd").textContent =
+          `python3 lottery_core.py --seed ${data.seed}`;
+        seedBanner.classList.add("show");
+
+        winnersEmpty.style.display = "none";
+        winnersTable.style.display = "table";
+        winnersTbody.innerHTML = data.winners.map(w => `
+          <tr class="winner-row">
+            <td><span class="rank-badge">#${w.rank}</span></td>
+            <td><strong>${escapeHtml(w.name)}</strong></td>
+            <td>${escapeHtml(w.email)}</td>
+            <td>${w.games_completed} / 6</td>
+            <td>${w.weight.toFixed(1)}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("winner-counter").textContent =
+          `${data.winner_count} / ${data.winner_count}`;
+        document.getElementById("stat-status").textContent = "開獎完成";
+        btnExport.disabled = false;
+        btnReset.disabled = false;
+      } catch (err) {
+        alert("抽獎過程發生錯誤：" + err);
+        btnDraw.disabled = false;
+        document.getElementById("stat-status").textContent = "準備就緒";
+      }
+    });
+
+    btnExport.addEventListener("click", () => {
+      window.location.href = "/api/export";
+    });
+
+    btnReset.addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      seedBanner.classList.remove("show");
+      winnersTable.style.display = "none";
+      winnersEmpty.style.display = "block";
+      winnersTbody.innerHTML = "";
+      btnDraw.disabled = false;
+      btnExport.disabled = true;
+      btnReset.disabled = true;
+      document.getElementById("stat-status").textContent = "準備就緒";
+      await loadParticipants();
+    });
+
+    loadParticipants();
+  </script>
+</body>
+</html>
