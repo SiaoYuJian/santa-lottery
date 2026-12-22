@@ -46,12 +46,12 @@
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin-bottom: 22px;
     }
     @media (max-width: 768px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: 1fr; }
     }
     .stat-card {
       background: var(--card);
@@ -183,6 +183,13 @@
       font-size: 0.85rem;
       margin-top: 12px;
     }
+    .meta-footer a {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+    .meta-footer a:hover {
+      color: #93c5fd;
+    }
   </style>
 </head>
 <body>
@@ -200,10 +207,6 @@
       <div class="stat-card">
         <div class="stat-label">中獎名額</div>
         <div class="stat-value" id="stat-winners">30</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">總抽獎權重</div>
-        <div class="stat-value" id="stat-weight">--</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">目前狀態</div>
@@ -268,7 +271,9 @@
     </div>
 
     <div class="meta-footer">
-      資料來源：<span id="data-source">--</span> ｜ 演算法開源於 GitHub 以確保公平透明
+      資料來源：<span id="data-source">--</span> ｜ 演算法開源於
+      <a href="https://github.com/SiaoYuJian/santa-lottery" target="_blank" rel="noopener noreferrer">GitHub (SiaoYuJian/santa-lottery)</a>
+      以確保公平透明
     </div>
   </div>
 
@@ -294,7 +299,6 @@
       const data = await res.json();
       document.getElementById("stat-total").textContent = `${data.total_participants} 人`;
       document.getElementById("stat-winners").textContent = `${data.winner_count} 人`;
-      document.getElementById("stat-weight").textContent = data.total_weight.toFixed(1);
       document.getElementById("data-source").textContent = data.data_source;
       document.getElementById("pool-summary").textContent =
         `📋 查看全部參加者名單與權重（共 ${data.total_participants} 人）`;
